@@ -194,7 +194,7 @@
 
   /* ---------- theme switch ---------- */
   .seg {
-    display: inline-flex; gap: 2px; padding: 3px; margin-top: 14px;
+    display: inline-flex; gap: 2px; padding: 3px;
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   }
   .seg button {
@@ -251,6 +251,46 @@
   .reset.armed { color: var(--bad); font-weight: 700; }
   .fineprint { color: var(--muted); font-size: 14px; margin-top: 6px; }
   .linkish { background: none; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; padding: 4px 0; text-decoration: underline; font-size: 15px; }
+
+  /* home layout: everything you can do fits on the first screen */
+  .home-head { display: flex; align-items: center; gap: 12px; padding: 14px 0 2px; }
+  .home-head h1 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+  .home-head p { margin: 3px 0 0; color: var(--muted); font-size: 15px; }
+  .icon-round {
+    margin-inline-start: auto; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .ico { width: 22px; height: 22px; }
+  .card.summary { margin-top: 14px; padding: 14px 16px 12px; }
+  .summary .stat .num { font-size: 24px; }
+  .summary .stat .lbl { font-size: 13px; }
+  .summary .bar { margin-top: 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: right;
+    min-height: 112px; padding: 14px; border-radius: 16px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+    transition: border-color .15s, transform .05s;
+  }
+  .tile:active { transform: scale(.98); }
+  @media (hover: hover) { .tile:not([disabled]):hover { border-color: var(--accent); } }
+  .tile .ico { width: 26px; height: 26px; color: var(--accent); margin-bottom: auto; }
+  .tile .t-title { font-size: 18px; font-weight: 800; line-height: 1.2; margin-top: 10px; }
+  .tile .t-sub { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tile.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tile.primary .ico, .tile.primary .t-sub { color: var(--accent-ink); }
+  .tile.primary .t-sub { opacity: .85; }
+  .tile[disabled] { opacity: .5; cursor: default; }
+  .topic { padding: 10px 14px; }
+  .settings { margin-top: 10px; }
+  .set-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .set-label { font-weight: 800; }
+  .settings .fineprint { margin-top: 14px; }
+  .settings .reset { margin-top: 8px; }
+  .card.hist { margin-top: 10px; padding: 4px 16px; }
+  .card.hist .hist-row:first-child { border-top: 0; }
 
   /* ---------- review list ---------- */
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
@@ -360,7 +400,7 @@ function setTheme(t) {
 function themeSwitch() {
   const t = getTheme();
   const b = (v, label) => `<button data-act="theme" data-t="${v}" aria-pressed="${t === v}">${label}</button>`;
-  return `<div><span class="seg-label">תצוגה:</span><div class="seg" role="group" aria-label="מצב תצוגה">${b("light", "בהיר")}${b("dark", "כהה")}${b("auto", "לפי המכשיר")}</div></div>`;
+  return `<div class="seg" role="group" aria-label="מצב תצוגה">${b("light", "בהיר")}${b("dark", "כהה")}${b("auto", "לפי המכשיר")}</div>`;
 }
 applyTheme(getTheme());
 if (window.matchMedia) {
@@ -426,76 +466,85 @@ function reviewItem(i, pick, num, opts = {}) {
 
 /* ---------- home ---------- */
 let resetArmed = false;
+const SVG = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  book: SVG('<path d="M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5v13"/>'),
+  exam: SVG('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
+  redo: SVG('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5V8h4.5"/>'),
+  chart: SVG('<path d="M5 20v-8M12 20V5M19 20v-5"/>'),
+  moon: SVG('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  sun: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+};
+function tile(act, icon, title, sub, opts = {}) {
+  return `<button class="tile ${opts.primary ? "primary" : ""}" data-act="${act}" ${opts.disabled ? "disabled" : ""}>
+    ${icon}<span class="t-title">${title}</span><span class="t-sub">${sub}</span></button>`;
+}
 function renderHome() {
   V = { mode: "home" };
   const all = totals(ALL_IDX);
   const mistakes = mistakeIdx().length;
   const next = firstUnanswered(S.pos);
+  const dark = effectiveDark(getTheme());
 
-  let bankBtn;
-  if (all.answered === 0) bankBtn = `<button class="btn" data-act="start">התחל לתרגל</button>`;
-  else if (next === -1) bankBtn = `<button class="btn" data-act="progress">עברת על כל המאגר – לסיכום</button>`;
-  else bankBtn = `<button class="btn" data-act="continue">המשך לתרגל משאלה ${next + 1}</button>`;
+  let bankTile;
+  if (all.answered === 0) bankTile = tile("start", ICON.book, "התחל לתרגל", `${QUESTIONS.length} שאלות לפי הסדר`, { primary: true });
+  else if (next === -1) bankTile = tile("progress", ICON.book, "סיימת את המאגר", "לסיכום ולתשובות", { primary: true });
+  else bankTile = tile("continue", ICON.book, "המשך תרגול", `משאלה ${next + 1} מתוך ${QUESTIONS.length}`, { primary: true });
 
-  let examBtns;
+  let examTile;
   if (S.exam) {
     const done = S.exam.pick.filter(p => p !== null).length;
-    examBtns = `<button class="btn" data-act="exam-resume">המשך את המבחן הפתוח (${done}/${S.exam.ids.length})</button>
-                <button class="btn secondary" data-act="exam-new">התחל מבחן חדש במקומו</button>`;
+    examTile = tile("exam-resume", ICON.exam, "המשך מבחן", `נענו ${done} מתוך ${S.exam.ids.length}`);
   } else {
-    examBtns = `<button class="btn" data-act="exam-new">התחל מבחן חדש</button>`;
+    examTile = tile("exam-new", ICON.exam, "מבחן חדש", `${EXAM_SIZE} שאלות אקראיות`);
   }
-  const hist = S.exams.length ? `<div class="hist">${S.exams.slice(0, 5).map((e, k) => `
+  const mistakesTile = tile("practice", ICON.redo, "תרגול טעויות", mistakes === 1 ? "שאלה אחת לתרגל" : mistakes ? `${mistakes} שאלות לתרגל` : "אין עדיין טעויות", { disabled: !mistakes });
+  const progressTile = tile("progress", ICON.chart, "מה עשיתי", all.answered ? "סיכום וכל התשובות" : "עוד לא ענית על שאלות");
+
+  const hist = S.exams.length ? `
+    <h2>מבחנים אחרונים</h2>
+    <div class="card hist">${S.exams.slice(0, 5).map((e, k) => `
       <div class="hist-row"><span class="when">${fmtDate(e.d)}</span>
       ${k === 0 && S.lastExam && S.lastExam.d === e.d ? `<button class="linkish" data-act="exam-last">לתשובות</button>` : ""}
       <span class="score">${e.ok}/${e.n} · ${pct(e.ok, e.n)}%</span></div>`).join("")}</div>` : "";
 
   $app.innerHTML = `
   <div class="wrap">
-    <div class="hero">
-      <h1>מאגר שאלות לתרגול</h1>
-      <p>${QUESTIONS.length} שאלות אמריקאיות ב-${TOPICS.length} נושאים</p>
-      ${themeSwitch()}
-    </div>
+    <header class="home-head">
+      <div>
+        <h1>מאגר שאלות לתרגול</h1>
+        <p>${QUESTIONS.length} שאלות · ${TOPICS.length} נושאים</p>
+      </div>
+      <button class="icon-round" data-act="theme-toggle" aria-label="${dark ? "מעבר למצב בהיר" : "מעבר למצב כהה"}" title="${dark ? "מצב בהיר" : "מצב כהה"}">${dark ? ICON.sun : ICON.moon}</button>
+    </header>
 
-    <div class="card">
-      <h3>תרגול לפי הסדר</h3>
-      <p class="sub">רואים מיד אם צדקת. אפשר לצאת בכל רגע ולהמשיך אחר כך מאותה נקודה.</p>
+    <section class="card summary" aria-label="ההתקדמות שלך">
       <div class="stats">
-        <div class="stat"><div class="num">${all.answered}</div><div class="lbl">נענו</div></div>
+        <div class="stat"><div class="num">${all.answered}</div><div class="lbl">נענו מתוך ${all.total}</div></div>
         <div class="stat ok"><div class="num">${all.ok}</div><div class="lbl">נכונות</div></div>
         <div class="stat bad"><div class="num">${all.bad}</div><div class="lbl">שגויות</div></div>
       </div>
       <div class="bar"><i style="width:${pct(all.answered, all.total)}%"></i></div>
-      <div class="fineprint center">${all.answered ? `ציון עד עכשיו: <b>${pct(all.ok, all.answered)}%</b> · עברת על ${pct(all.answered, all.total)}% מהמאגר` : "ההתקדמות נשמרת אוטומטית בדפדפן הזה"}</div>
-      <div class="actions">
-        ${bankBtn}
-        ${all.answered ? `<button class="btn secondary" data-act="progress">מה עשיתי עד עכשיו</button>` : ""}
-      </div>
-    </div>
+      <div class="fineprint center">${all.answered ? `ציון בתרגול: <b>${pct(all.ok, all.answered)}%</b>` : "ההתקדמות נשמרת אוטומטית בדפדפן הזה"}</div>
+    </section>
 
-    <div class="card">
-      <h3>מצב מבחן</h3>
-      <p class="sub">${EXAM_SIZE} שאלות אקראיות מכל המאגר. אפשר לשנות תשובות עד ההגשה, ורק אז רואים ציון ותשובות נכונות.</p>
-      <div class="actions">${examBtns}</div>
-      ${hist}
-    </div>
-
-    <div class="card">
-      <h3>תרגול טעויות</h3>
-      <p class="sub">כל שאלה שטעית בה, בתרגול או במבחן, נכנסת לכאן. כשעונים עליה נכון היא יוצאת.</p>
-      <div class="actions">
-        <button class="btn secondary" style="width:100%" data-act="practice" ${mistakes ? "" : "disabled"}>${mistakes ? `תרגל את הטעויות (${mistakes})` : "אין עדיין טעויות לתרגל"}</button>
-      </div>
-    </div>
+    <nav class="tiles" aria-label="מה לעשות">
+      ${bankTile}${examTile}${mistakesTile}${progressTile}
+    </nav>
+    ${S.exam ? `<p class="fineprint">יש לך מבחן פתוח. <button class="linkish" data-act="exam-new">להתחיל מבחן חדש במקומו</button></p>` : ""}
 
     <h2>ציון לפי נושא</h2>
-    <p class="hint">לפי התרגול לפי הסדר. לחיצה על נושא קופצת לשאלה הבאה שלא ענית עליה בו.</p>
+    <p class="hint">לחיצה על נושא קופצת לשאלה הבאה שלא ענית עליה בו</p>
     <div class="topics">${topicRows(t => totals(t.idx), true)}</div>
     ${LEGEND}
+    ${hist}
 
-    <p class="fineprint" style="margin-top:22px">${FIXED_COUNT} תשובות תוקנו לעומת הקובץ המקורי. כשתגיע אליהן תופיע הערה שמסבירה מה השתנה.</p>
-    <button class="reset ${resetArmed ? "armed" : ""}" data-act="reset">${resetArmed ? "לחץ שוב כדי למחוק את כל ההתקדמות והמבחנים" : "איפוס התקדמות"}</button>
+    <h2>הגדרות</h2>
+    <div class="card settings">
+      <div class="set-row"><span class="set-label">תצוגה</span>${themeSwitch()}</div>
+      <p class="fineprint">${FIXED_COUNT} תשובות תוקנו לעומת הקובץ המקורי. כשתגיע אליהן תופיע הערה שמסבירה מה השתנה.</p>
+      <button class="reset ${resetArmed ? "armed" : ""}" data-act="reset">${resetArmed ? "לחץ שוב כדי למחוק את כל ההתקדמות והמבחנים" : "איפוס התקדמות"}</button>
+    </div>
   </div>`;
   toTop();
 }
@@ -829,7 +878,14 @@ document.addEventListener("click", ev => {
       const n = t.idx.find(i => !S.ans[QUESTIONS[i].id]);
       showQuestion(n === undefined ? t.idx[0] : n, "main"); break;
     }
-    case "theme": setTheme(el.dataset.t); renderHome(); break;
+    case "theme":
+    case "theme-toggle": {
+      const y = window.scrollY;
+      setTheme(act === "theme" ? el.dataset.t : (effectiveDark(getTheme()) ? "light" : "dark"));
+      renderHome();
+      window.scrollTo(0, y);
+      break;
+    }
     case "pick": pick(+el.dataset.o); break;
     case "next": next(); break;
     case "back": if (V.mode === "main" && V.i > 0) showQuestion(V.i - 1, "main"); break;
